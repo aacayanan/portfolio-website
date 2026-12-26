@@ -99,6 +99,21 @@
       }
     ]
   },
+  "uses": [
+    {
+      "category": "Hardware",
+      "items": [
+        {
+          "name": "14-inch MacBook Pro (2026)",
+          "details": "Apple M5 Pro chip with 18-core CPU, 20-core GPU, and 16-core Neural Engine, 48GB unified memory, 1TB SSD storage"
+        },
+        {
+          "name": "Custom-Built Tofu65 Keyboard",
+          "details": "Full brass plate, Gateron Black linear switches"
+        }
+      ]
+    }
+  ],
   "experience": [
     {
       "company": "xxxxxxx",

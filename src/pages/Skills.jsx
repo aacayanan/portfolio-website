@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import data from '../data.json';
 
 // Frontend
@@ -53,6 +54,11 @@ const icons = {
   Jest: tlJest,
 };
 
+const tabs = [
+  { name: 'stack', value: 'stack' },
+  { name: 'uses', value: 'uses' },
+];
+
 const categories = [
   { label: 'Frontend', items: data.technologies.frontend },
   { label: 'Backend', items: data.technologies.backend },
@@ -61,32 +67,81 @@ const categories = [
 ];
 
 export default function Skills() {
+  const [activeTab, setActiveTab] = useState('stack');
+  const uses = data.uses || [];
+
   return (
     <div>
       <h2 className="mb-8">Skills</h2>
 
-      <div className="flex flex-col gap-8">
-        {categories.map((cat) => (
-          <div key={cat.label}>
-            <p className="text-sm text-[var(--fg-muted)] mb-3">{cat.label}</p>
-            <div className="flex flex-wrap gap-3">
-              {cat.items.map((tech) => (
-                <div
-                  key={tech.language}
-                  className="flex items-center gap-2 text-sm"
-                >
-                  <img
-                    src={icons[tech.language]}
-                    alt=""
-                    className="w-4 h-4"
-                  />
-                  <span className="text-[var(--fg)]">{tech.language}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* Tab switcher */}
+      <div className="flex gap-4 mb-8" role="tablist" aria-label="Skills sections">
+        {tabs.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.value}
+            onClick={() => setActiveTab(tab.value)}
+            className={`text-sm transition-colors cursor-pointer ${
+              activeTab === tab.value
+                ? 'text-[var(--fg)] font-medium'
+                : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+            }`}
+          >
+            {tab.name}
+          </button>
         ))}
       </div>
+
+      {activeTab === 'stack' ? (
+        <div className="flex flex-col gap-8">
+          {categories.map((cat) => (
+            <div key={cat.label}>
+              <p className="text-sm text-[var(--fg-muted)] mb-3">{cat.label}</p>
+              <div className="flex flex-wrap gap-3">
+                {cat.items.map((tech) => (
+                  <div
+                    key={tech.language}
+                    className="flex items-center gap-2 text-sm"
+                  >
+                    <img
+                      src={icons[tech.language]}
+                      alt=""
+                      className="w-4 h-4"
+                    />
+                    <span className="text-[var(--fg)]">{tech.language}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-8">
+          {uses.map((group) => (
+            <div key={group.category}>
+              <p className="text-sm text-[var(--fg-muted)] mb-3">
+                {group.category}
+              </p>
+              <div className="flex flex-col gap-4">
+                {group.items.map((item) => (
+                  <div key={item.name}>
+                    <p className="text-sm font-medium text-[var(--fg)]">
+                      {item.name}
+                    </p>
+                    {item.details && (
+                      <p className="text-sm text-[var(--fg-muted)] mt-0.5 leading-relaxed">
+                        {item.details}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
