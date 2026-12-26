@@ -466,6 +466,43 @@ body.loaded .cat-card.exiting {
   color: rgba(242, 240, 236, 0.36);
 }
 
+/* ─── Vim Viewer styles ─── */
+.vim-cursorline {
+  background-color: rgba(255, 255, 255, 0.045);
+}
+
+.vim-cursor {
+  background-color: var(--term-fg);
+  color: var(--term-bg);
+}
+
+.vim-visual {
+  background-color: rgba(114, 159, 207, 0.35);
+  color: #FFFFFF;
+}
+
+.vim-match {
+  background-color: rgba(242, 201, 76, 0.32);
+  color: #FFFFFF;
+}
+
+.vim-linenr {
+  color: rgba(182, 161, 176, 0.5);
+}
+
+.vim-linenr-active {
+  color: #F2C94C;
+}
+
+.vim-statusline {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--term-border);
+}
+
+.vim-mode-badge {
+  color: var(--term-green);
+}
+
 .term-body {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;

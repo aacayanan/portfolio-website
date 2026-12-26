@@ -128,7 +128,7 @@
       "company": "Scale AI",
       "position": "AI Code Trainer",
       "duration": "Feb 2024 - Dec 2024",
-      "description": "Basically tutored large language models on how to write good code. Turned complicated prompts into clean, secure scripts across five different langauge with focus on Python and Java (pre-coding agents, btw)."
+      "description": "Basically tutored large language models on how to write good code. Turned complicated prompts into clean, secure scripts across five different languages with focus on Python and Java (pre-coding agents, btw)."
     }
   ],
   "education": [
@@ -154,22 +154,26 @@
   "projects": [
     {
       "name": "oriyomi",
-      "description": "ori—to fold, yomi—to read.\nA full-stack web app that turns PDFs, DOCX files, Markdown, text files, or pasted text into a synchronized listen-and-read experience. It detects document sections, generates neural speech, highlights the sentence currently being spoken.",
+      "description": "ori—to fold, yomi—to read.\nA full-stack web app that turns PDFs, DOCX files, Markdown, text files, or pasted text into a synchronized listen-and-read experience. Detects document sections into parallel audio folds with 9 free neural voices, live sentence highlighting, adjustable playback speed, and optional Gemini-powered comprehension quizzes.",
       "tags": [
         "Next.js",
         "TypeScript",
         "Python",
         "FastAPI",
-        "Edge TTS"
+        "Edge TTS",
+        "Supabase",
+        "WaveSurfer.js",
+        "Docker"
       ],
       "github": "https://github.com/aacayanan/oriyomi",
       "live": "https://oriyomi.com"
     },
     {
       "name": "tetherd",
-      "description": "A minimalist React Native daily reflection app. Designed to track interpersonal commitments and personal growth metrics, providing users with structured insights into their relationship health and daily habits. \"Keep your life, and your relationships, tetherd together\" ",
+      "description": "A minimalist React Native (Expo Router) daily reflection and tracking app designed to track interpersonal commitments and personal growth metrics—featuring daily check-ins, consistency heatmaps, and partner/friend connections. \"Keep your life, and your relationships, tetherd together\"",
       "tags": [
         "Expo (React Native)",
+        "TypeScript",
         "Zustand",
         "Supabase"
       ],
@@ -178,25 +182,29 @@
     },
     {
       "name": "ouroboros",
-      "description": "An autonomous QA testing system where three parallel AI agents find bugs in a live web app and another AI agent fixes them, in a closed loop until all issues are resolved (made in 24 hour hackathon).",
+      "description": "An autonomous QA testing system built at DiamondHacks 2026 (BrowserUse) @ UCSD where three parallel AsyncBrowserUse agents audit a live web app over Cloudflare tunnels using two-pass Pydantic schemas, highlight visual DOM bugs with screenshots, and hand off per-route fixes to Claude Code CLI in a closed loop until all issues are resolved.",
       "tags": [
         "Python",
         "BrowserUse",
-        "Claude Code CLI"
+        "Claude Code CLI",
+        "Pydantic",
+        "asyncio"
       ],
       "github": "https://github.com/aacayanan/ouroboros",
       "live": ""
     },
     {
-      "name": "Multimodal Emotion Detection",
-      "description": "A wellness tracking application that uses a multimodal ML pipeline to analyze your daily selfies and provide emotional insights. It specifically helps detect patterns like Seasonal Affective Disorder (SAD) by tracking your \"vibe trend\" throughout the year. Competes with state-of-the-art models using significantly fewer inputs.",
+      "name": "Multimodal Emotion Detection (VibeCheckAI)",
+      "description": "A wellness tracking application built for CS 450 @ SDSU using a multimodal CNN + MediaPipe ML pipeline to analyze daily selfies and compute a 0–100 Vibe Score across 7 emotions. Achieved >75% detection accuracy competing with SOTA models using significantly fewer inputs, paired with an Expo mobile frontend and Google Gemini 2.5 Flash Year Summary to detect Seasonal Affective Disorder (SAD) trends.",
       "tags": [
         "Python",
         "PyTorch",
         "OpenCV + MediaPipe",
-        "Flask"
+        "Flask",
+        "Expo",
+        "Gemini"
       ],
-      "github": "https://github.com/aacayanan/portfolio-website",
+      "github": "https://github.com/aacayanan/multimodal-emotion-detection",
       "live": ""
     }
   ],

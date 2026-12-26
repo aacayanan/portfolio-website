@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import VimViewer from './VimViewer';
 import { vfs } from '../utils/terminalFs';
 import {
   executeCommand,
@@ -26,6 +27,8 @@ const WELCOME_LINES = [
       { text: 'ls', tone: 'green' },
       { text: ', ', tone: 'muted' },
       { text: 'tree', tone: 'green' },
+      { text: ', ', tone: 'muted' },
+      { text: 'vim', tone: 'green' },
       { text: ', or ', tone: 'muted' },
       { text: 'claude', tone: 'claude' },
       { text: ' to explore.  (theme: ubuntu | ghostty)', tone: 'muted' },
@@ -199,6 +202,10 @@ export default function TerminalWindow({ isOpen, onClose }) {
   const [claudeHistory, setClaudeHistory] = useState([]);
   const [claudeHistoryIdx, setClaudeHistoryIdx] = useState(-1);
 
+  // Interactive Vim viewer mode state
+  const [vimFile, setVimFile] = useState(null);
+  const [vimTitle, setVimTitle] = useState('');
+
   const [rect, setRect] = useState(getInitialRect);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false,
@@ -244,9 +251,9 @@ export default function TerminalWindow({ isOpen, onClose }) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Focus active input when opened or switching between bash and Claude Code
+  // Focus active input when opened or switching between bash, Claude Code, and Vim
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !vimFile) {
       const id = requestAnimationFrame(() => {
         if (claudeMode) {
           claudeInputRef.current?.focus();
@@ -257,7 +264,7 @@ export default function TerminalWindow({ isOpen, onClose }) {
       return () => cancelAnimationFrame(id);
     }
     return undefined;
-  }, [isOpen, claudeMode]);
+  }, [isOpen, claudeMode, vimFile]);
 
   // Auto-scroll active view synchronously before paint to prevent 1-frame jump
   useLayoutEffect(() => {
@@ -391,6 +398,12 @@ export default function TerminalWindow({ isOpen, onClose }) {
     }
 
     setLines((prev) => [...prev, promptLine, ...(result.lines || [])]);
+
+    if (result.launchVim) {
+      setVimFile(result.launchVim);
+      setVimTitle(result.launchVim.filename);
+      return;
+    }
 
     if (result.launchClaude) {
       const seeded = [];
@@ -568,11 +581,13 @@ export default function TerminalWindow({ isOpen, onClose }) {
         height: `${rect.height}px`,
       };
 
-  const titleLabel = claudeMode
-    ? '✳ Claude Code'
-    : theme === 'ubuntu'
-      ? `aaron@ubuntu: ${cwd === '~' ? '~/portfolio' : cwd}`
-      : `aaron@ghostty: ${cwd === '~' ? '~/portfolio' : cwd}`;
+  const titleLabel = vimFile
+    ? `vim ${vimTitle || vimFile.filename}`
+    : claudeMode
+      ? '✳ Claude Code'
+      : theme === 'ubuntu'
+        ? `aaron@ubuntu: ${cwd === '~' ? '~/portfolio' : cwd}`
+        : `aaron@ghostty: ${cwd === '~' ? '~/portfolio' : cwd}`;
 
   return (
     <div
@@ -597,7 +612,17 @@ export default function TerminalWindow({ isOpen, onClose }) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {claudeMode && (
+          {vimFile && (
+            <button
+              type="button"
+              onClick={() => setVimFile(null)}
+              title="Exit Vim back to shell (:q)"
+              className="term-ctrl text-[11px] px-1.5 py-0.5 rounded transition-colors"
+            >
+              :q
+            </button>
+          )}
+          {claudeMode && !vimFile && (
             <button
               type="button"
               onClick={() => setClaudeMode(false)}
@@ -641,7 +666,15 @@ export default function TerminalWindow({ isOpen, onClose }) {
         </div>
       </div>
 
-      {claudeMode ? (
+      {vimFile ? (
+        <VimViewer
+          file={vimFile}
+          vfs={vfs}
+          cwd={cwd}
+          onExit={() => setVimFile(null)}
+          onFileChange={(name) => setVimTitle(name)}
+        />
+      ) : claudeMode ? (
         /* ─── Authentic Claude Code TUI Screen ─── */
         <div
           onClick={handleBodyClick}

@@ -88,13 +88,14 @@ function buildVfs() {
     '  cat projects/oriyomi.txt inspect an entry',
     '  cat contributions.csv    view the master table',
     '  grep python              search across every entry',
-    '  claude "who is aaron?"   ask the resident coding agent',
+    '  claude "who is aaron?"   ask the interactive assistant a question',
     '  theme ghostty            switch terminal theme (ubuntu | ghostty)',
   ];
 
   function resolvePath(cwd, target = '') {
     const cleaned = target.trim();
-    if (!cleaned || cleaned === '~' || cleaned === '/') return '~';
+    if (!cleaned) return cwd || '~';
+    if (cleaned === '~' || cleaned === '/') return '~';
 
     let parts;
     if (cleaned.startsWith('~/')) {
@@ -260,4 +261,57 @@ export function formatEntryLines(entry) {
   }
 
   return lines;
+}
+
+/**
+ * Returns plain text lines + metadata for opening any VFS file node inside VimViewer.
+ */
+export function getVimBufferForNode(node) {
+  if (!node || node.type !== 'file') return null;
+
+  const filename = node.path.split('/').pop() || node.path;
+  let lines;
+
+  if (node.kind === 'readme') {
+    lines = [...node.lines];
+  } else if (node.kind === 'csv') {
+    lines = node.raw.split('\n');
+  } else if (node.kind === 'entry' && node.entry) {
+    const e = node.entry;
+    lines = [
+      `# ${e.title}`,
+      '',
+      `Role:     ${e.role || 'Contributor'}`,
+      `Org:      ${e.org || '—'}`,
+      `Date:     ${e.date || '—'}`,
+      `Status:   ${e.status || '—'}`,
+      `Category: ${e.category || '—'}`,
+    ];
+    if (e.tags) {
+      lines.push(
+        `Tags:     ${e.tags
+          .split(';')
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .join(', ')}`,
+      );
+    }
+    if (e.url) {
+      lines.push(`URL:      ${e.url}`);
+    }
+    if (e.summary) {
+      lines.push('', '---', '', e.summary);
+    }
+  } else {
+    lines = [''];
+  }
+
+  const byteSize = new TextEncoder().encode(lines.join('\n')).length;
+  return {
+    filename,
+    path: node.path,
+    kind: node.kind,
+    lines,
+    byteSize,
+  };
 }

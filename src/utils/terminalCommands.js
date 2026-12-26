@@ -1,4 +1,8 @@
-import { formatCsvTable, formatEntryLines } from './terminalFs';
+import {
+  formatCsvTable,
+  formatEntryLines,
+  getVimBufferForNode,
+} from './terminalFs';
 
 const COMMANDS = [
   'help',
@@ -6,6 +10,9 @@ const COMMANDS = [
   'cd',
   'pwd',
   'cat',
+  'vim',
+  'nvim',
+  'vi',
   'tree',
   'grep',
   'open',
@@ -45,7 +52,7 @@ const CLAUDE_RESPONSES = [
   {
     match: /(ouroboros|agent|hackathon|qa)/i,
     reply:
-      'Built in 24 hours: three parallel AI agents hunt bugs in a live app while a fourth patches them in a closed loop. Somehow nobody rebelled. Run `cat projects/ouroboros.txt`.',
+      'Built at DiamondHacks 2026 @ UCSD: three parallel BrowserUse agents hunt visual bugs in a live app while Claude Code patches them per-route in a closed loop. Somehow nobody rebelled. Run `cat hackathons/ouroboros.txt`.',
   },
   {
     match: /(stack|tool|setup|uses|ghostty|ubuntu|wsl|terminal)/i,
@@ -250,10 +257,11 @@ function runSingleCommand(rawSegment, state, vfs) {
           { text: '  cd <dir>              change directory (cd .., cd ~)' },
           { text: '  pwd                   print working directory' },
           { text: '  cat [--raw] <file>    read file or contributions.csv table' },
+          { text: '  vim <file>            open file in Vim viewer (nvim/vi also work)' },
           { text: '  tree                  show full archive tree' },
           { text: '  grep <query>          search across all contributions' },
           { text: '  open <file|slug>      open an entry URL in a new tab' },
-          { text: '  claude [prompt]       ask the deadpan resident CLI agent' },
+          { text: '  claude [prompt]       open interactive AI assistant (optional prompt)' },
           { text: '  theme [ubuntu|ghostty] switch terminal color scheme' },
           { text: '  whoami                short bio' },
           { text: '  clear                 clear terminal output' },
@@ -452,6 +460,65 @@ function runSingleCommand(rawSegment, state, vfs) {
       return { lines: formatEntryLines(node.entry) };
     }
 
+    case 'vim':
+    case 'nvim':
+    case 'vi': {
+      const fileArg = args.find((a) => !a.startsWith('-'));
+      if (!fileArg) {
+        return {
+          launchVim: {
+            filename: '[No Name]',
+            path: state.cwd,
+            kind: 'splash',
+            lines: [
+              '',
+              '',
+              '              VIM - Vi IMproved',
+              '',
+              '         archive viewer (read-only mode)',
+              '',
+              '   type  :e README.md<Enter>     to open README',
+              '   type  :e contributions.csv    to inspect the CSV',
+              '   type  :help<Enter>            for keybindings',
+              '   type  :q<Enter>               to exit to shell',
+              '',
+            ],
+            byteSize: 0,
+          },
+          lines: [],
+        };
+      }
+
+      const resolved = vfs.resolvePath(state.cwd, fileArg);
+      const node = vfs.getNode(resolved);
+
+      if (!node) {
+        return {
+          lines: [
+            {
+              text: `${lowerCmd}: ${fileArg}: No such file or directory`,
+              tone: 'error',
+            },
+          ],
+        };
+      }
+      if (node.type === 'dir') {
+        return {
+          lines: [
+            {
+              text: `${lowerCmd}: ${fileArg}: Is a directory (try "cd ${fileArg}" and open a file)`,
+              tone: 'error',
+            },
+          ],
+        };
+      }
+
+      return {
+        launchVim: getVimBufferForNode(node),
+        lines: [],
+      };
+    }
+
     case 'tree': {
       const lines = [
         { text: '~/portfolio', tone: 'header' },
@@ -607,6 +674,7 @@ export function executeCommand(rawInput, state, vfs) {
   let openUrl = null;
   let launchClaude = false;
   let initialPrompt = '';
+  let launchVim = null;
 
   for (const part of parts) {
     const res = runSingleCommand(part, nextState, vfs);
@@ -622,6 +690,9 @@ export function executeCommand(rawInput, state, vfs) {
       launchClaude = true;
       initialPrompt = res.initialPrompt || '';
     }
+    if (res.launchVim) {
+      launchVim = res.launchVim;
+    }
     if (res.lines?.length) allLines.push(...res.lines);
   }
 
@@ -634,6 +705,7 @@ export function executeCommand(rawInput, state, vfs) {
     openUrl,
     launchClaude,
     initialPrompt,
+    launchVim,
   };
 }
 
