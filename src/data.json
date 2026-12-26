@@ -274,36 +274,43 @@
       },
       {
         "name": "Custom-Built Tofu65 Keyboard",
-        "spec": "brass plate · Gateron Black linear"
+        "spec": "brass plate · Gateron Black linear · (personal)"
       },
-      { "name": "Work Laptop", "spec": "Windows + WSL" },
-      { "name": "External Monitor", "spec": "27\" 4K display" },
-      { "name": "Wireless Mouse", "spec": "daily driver" }
+      {
+        "name": "NuPhy Node75 Keyboard",
+        "spec": "Blush Nano linear · (work)"
+      },
+      { "name": "Logitech G Pro X Superlight", "spec": "mouse (personal)" },
+      { "name": "Logitech Lift", "spec": "mouse (work)" },
+      { "name": "iPhone 18 Pro", "spec": "burgundy · 256GB" }
     ],
     "editor": [
-      { "name": "Ghostty", "spec": "terminal (macOS)" },
-      { "name": "Starship", "spec": "cross-shell prompt" },
+      { "name": "Ghostty", "spec": "terminal (personal)" },
       { "name": "Ubuntu on WSL", "spec": "terminal (work)" },
-      { "name": "VS Code / Neovim", "spec": "editor" },
-      { "name": "Zsh + Bash", "spec": "shells" },
-      { "name": "JetBrains Mono", "spec": "monospace font" }
+      { "name": "Starship", "spec": "cross-shell prompt" },
+      { "name": "LazyVim", "spec": "primary editor" },
+      { "name": "VSCode", "spec": "secondary editor" },
+      { "name": "Git", "spec": "version control" },
+      { "name": "Docker", "spec": "local containers" },
+      { "name": "zsh", "spec": "shell" }
     ],
     "ai": [
       { "name": "Claude Code", "spec": "primary coding agent" },
+      { "name": "Antigravity", "spec": "secondary coding agent" },
+      { "name": "Orca", "spec": "agent workspace" },
+      { "name": "Wispr Flow", "spec": "voice dictation" },
       { "name": "Claude", "spec": "reasoning & architecture" },
-      { "name": "Git / GitHub CLI", "spec": "version control & PRs" },
-      { "name": "Docker", "spec": "local containers" }
+      { "name": "OpenRouter", "spec": "pay-as-you-go model routing" },
+      { "name": "Ollama", "spec": "local llm" }
     ],
     "apps": [
-      { "name": "Browser", "spec": "daily driver" },
-      { "name": "Figma", "spec": "UI & wireframing" },
-      { "name": "Notes", "spec": "docs & scratchpad" },
-      { "name": "Window Manager", "spec": "keyboard tiling" }
+      { "name": "Slack", "spec": "communications" },
+      { "name": "Raycast", "spec": "command launcher" },
+      { "name": "Brave", "spec": "daily browser" }
     ],
     "desk": [
-      { "name": "Headphones", "spec": "focus audio" },
-      { "name": "Ergonomic Chair", "spec": "desk seating" },
-      { "name": "Tennis Racket", "spec": "off-screen cardio" }
+      { "name": "Babolat Pure Aero 98 (2023)", "spec": "primary tennis racket" },
+      { "name": "Wilson Clash 100 (2019)", "spec": "backup tennis racket" }
     ]
   }
 }
