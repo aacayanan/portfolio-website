@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import data from '../data.json';
 
 // Frontend
@@ -53,40 +54,111 @@ const icons = {
   Jest: tlJest,
 };
 
-const categories = [
+const tabs = [
+  { name: 'skills', value: 'skills' },
+  { name: 'uses', value: 'uses' },
+];
+
+const skillCategories = [
   { label: 'Frontend', items: data.technologies.frontend },
   { label: 'Backend', items: data.technologies.backend },
   { label: 'Database', items: data.technologies.database },
   { label: 'Tools', items: data.technologies.tools },
 ];
 
+const usesCategories = [
+  { label: 'Hardware', items: data.uses?.hardware ?? [] },
+  { label: 'Editor & Terminal', items: data.uses?.editor ?? [] },
+  { label: 'AI & Workflow', items: data.uses?.ai ?? [] },
+  { label: 'Daily Apps', items: data.uses?.apps ?? [] },
+  { label: 'Desk & Misc', items: data.uses?.desk ?? [] },
+];
+
 export default function Skills() {
+  const [activeTab, setActiveTab] = useState('skills');
+
   return (
     <div>
       <h2 className="mb-8">Skills</h2>
 
-      <div className="flex flex-col gap-8">
-        {categories.map((cat) => (
-          <div key={cat.label}>
-            <p className="text-sm text-[var(--fg-muted)] mb-3">{cat.label}</p>
-            <div className="flex flex-wrap gap-3">
-              {cat.items.map((tech) => (
-                <div
-                  key={tech.language}
-                  className="flex items-center gap-2 text-sm"
-                >
-                  <img
-                    src={icons[tech.language]}
-                    alt=""
-                    className="w-4 h-4"
-                  />
-                  <span className="text-[var(--fg)]">{tech.language}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* Tab switcher — mirrors Work section */}
+      <div className="flex gap-4 mb-8">
+        {tabs.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            onClick={() => setActiveTab(tab.value)}
+            className={`text-sm transition-colors ${
+              activeTab === tab.value
+                ? 'text-[var(--fg)] font-medium'
+                : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+            }`}
+          >
+            {tab.name}
+          </button>
         ))}
       </div>
+
+      {activeTab === 'skills' ? (
+        <div className="flex flex-col gap-8">
+          {skillCategories.map((cat) => (
+            <div key={cat.label}>
+              <p className="text-sm text-[var(--fg-muted)] mb-3">{cat.label}</p>
+              <div className="flex flex-wrap gap-3">
+                {cat.items.map((tech) => (
+                  <div
+                    key={tech.language}
+                    className="flex items-center gap-2 text-sm"
+                  >
+                    <img
+                      src={icons[tech.language]}
+                      alt=""
+                      className="w-4 h-4"
+                    />
+                    <span className="text-[var(--fg)]">{tech.language}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-8">
+          {usesCategories
+            .filter((cat) => cat.items.length > 0)
+            .map((cat) => (
+              <div key={cat.label}>
+                <p className="text-sm text-[var(--fg-muted)] mb-3">
+                  {cat.label}
+                </p>
+                <div className="flex flex-col gap-2">
+                  {cat.items.map((item) => (
+                    <div
+                      key={item.name}
+                      className="flex items-baseline justify-between gap-4 text-sm"
+                    >
+                      {item.url ? (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[var(--fg)] underline underline-offset-4 decoration-[var(--border)] hover:decoration-[var(--fg)] transition-colors"
+                        >
+                          {item.name}
+                        </a>
+                      ) : (
+                        <span className="text-[var(--fg)]">{item.name}</span>
+                      )}
+                      <span className="text-[var(--fg-muted)] text-right shrink-0">
+                        {item.spec}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

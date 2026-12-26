@@ -193,5 +193,38 @@
       "github": "https://github.com/aacayanan/portfolio-website",
       "live": ""
     }
-  ]
+  ],
+  "uses": {
+    "hardware": [
+      { "name": "MacBook Pro", "spec": "main machine" },
+      { "name": "Work Laptop", "spec": "Windows + WSL" },
+      { "name": "External Monitor", "spec": "27\" 4K display" },
+      { "name": "Mechanical Keyboard", "spec": "tactile switches" },
+      { "name": "Wireless Mouse", "spec": "daily driver" }
+    ],
+    "editor": [
+      { "name": "Ghostty", "spec": "terminal (macOS)" },
+      { "name": "Ubuntu on WSL", "spec": "terminal (work)" },
+      { "name": "VS Code / Neovim", "spec": "editor" },
+      { "name": "Zsh + Bash", "spec": "shells" },
+      { "name": "JetBrains Mono", "spec": "monospace font" }
+    ],
+    "ai": [
+      { "name": "Claude Code", "spec": "primary coding agent" },
+      { "name": "Claude", "spec": "reasoning & architecture" },
+      { "name": "Git / GitHub CLI", "spec": "version control & PRs" },
+      { "name": "Docker", "spec": "local containers" }
+    ],
+    "apps": [
+      { "name": "Browser", "spec": "daily driver" },
+      { "name": "Figma", "spec": "UI & wireframing" },
+      { "name": "Notes", "spec": "docs & scratchpad" },
+      { "name": "Window Manager", "spec": "keyboard tiling" }
+    ],
+    "desk": [
+      { "name": "Headphones", "spec": "focus audio" },
+      { "name": "Ergonomic Chair", "spec": "desk seating" },
+      { "name": "Tennis Racket", "spec": "off-screen cardio" }
+    ]
+  }
 }

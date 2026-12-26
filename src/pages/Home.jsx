@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
+import PropTypes from 'prop-types';
 import data from '../data.json';
 import kimberImg from '../assets/kimber.jpeg';
 import tennisImg from '../assets/tennis.jpeg';
 
-export default function Home() {
+export default function Home({ onOpenTerminal }) {
   const { jobHeader, location } = data.portfolio;
 
   useEffect(() => {
@@ -62,7 +63,16 @@ export default function Home() {
             </span>
           </span>
         </span>
-        . You&apos;ll likely see me attached to my laptop with my terminal open.
+        . You&apos;ll likely see me attached to my laptop with my{' '}
+        <button
+          type="button"
+          onClick={onOpenTerminal}
+          className="terminal-trigger"
+          title="Open interactive terminal"
+        >
+          terminal
+        </button>{' '}
+        open.
       </p>
 
       {/* Social links — underlined text style */}
@@ -93,3 +103,7 @@ export default function Home() {
     </section>
   );
 }
+
+Home.propTypes = {
+  onOpenTerminal: PropTypes.func.isRequired,
+};
