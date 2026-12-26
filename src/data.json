@@ -20,12 +20,24 @@
         "icon": "/frontend/react.webp"
       },
       {
-        "language": "Tailwind",
-        "icon": "/frontend/tailwind.svg"
+        "language": "React Native",
+        "icon": "/frontend/react.webp"
+      },
+      {
+        "language": "Expo",
+        "icon": "/frontend/expo.svg"
       },
       {
         "language": "Next.js",
         "icon": "/frontend/nextjs.svg"
+      },
+      {
+        "language": "Vite",
+        "icon": "/frontend/vite.svg"
+      },
+      {
+        "language": "Tailwind",
+        "icon": "/frontend/tailwind.svg"
       },
       {
         "language": "Figma",
@@ -46,16 +58,20 @@
         "icon": "/backend/python.png"
       },
       {
-        "language": "Flask",
-        "icon": "/backend/flask.webp"
-      },
-      {
         "language": "FastAPI",
         "icon": "/backend/fastapi.svg"
       },
       {
+        "language": "Flask",
+        "icon": "/backend/flask.webp"
+      },
+      {
         "language": "Node.js",
         "icon": "/backend/nodejs.svg"
+      },
+      {
+        "language": "WebSockets",
+        "icon": "/backend/websockets.svg"
       },
       {
         "language": "Java",
@@ -66,6 +82,32 @@
         "icon": "/backend/cpp.png"
       }
     ],
+    "aiml": [
+      {
+        "language": "PyTorch",
+        "icon": "/ml/pytorch.svg"
+      },
+      {
+        "language": "OpenCV",
+        "icon": "/ml/opencv.svg"
+      },
+      {
+        "language": "MediaPipe",
+        "icon": "/ml/mediapipe.svg"
+      },
+      {
+        "language": "Gemini API",
+        "icon": "/ml/gemini.svg"
+      },
+      {
+        "language": "Jupyter",
+        "icon": "/ml/jupyter.svg"
+      },
+      {
+        "language": "Ollama",
+        "icon": "/ml/ollama.svg"
+      }
+    ],
     "database": [
       {
         "language": "PostgreSQL",
@@ -74,6 +116,14 @@
       {
         "language": "SQLite",
         "icon": "/database/sqlite.svg"
+      },
+      {
+        "language": "Redis",
+        "icon": "/database/redis.svg"
+      },
+      {
+        "language": "ChromaDB",
+        "icon": "/database/chromadb.svg"
       }
     ],
     "tools": [
@@ -92,6 +142,14 @@
       {
         "language": "GitHub Actions",
         "icon": "/tools/github.png"
+      },
+      {
+        "language": "Vercel",
+        "icon": "/tools/vercel.svg"
+      },
+      {
+        "language": "Vitest",
+        "icon": "/tools/vitest.svg"
       },
       {
         "language": "Jest",
@@ -210,14 +268,21 @@
   ],
   "uses": {
     "hardware": [
-      { "name": "MacBook Pro", "spec": "main machine" },
+      {
+        "name": "14-inch MacBook Pro (2026)",
+        "spec": "M5 Pro · 48GB RAM · 1TB SSD"
+      },
+      {
+        "name": "Custom-Built Tofu65 Keyboard",
+        "spec": "brass plate · Gateron Black linear"
+      },
       { "name": "Work Laptop", "spec": "Windows + WSL" },
       { "name": "External Monitor", "spec": "27\" 4K display" },
-      { "name": "Mechanical Keyboard", "spec": "tactile switches" },
       { "name": "Wireless Mouse", "spec": "daily driver" }
     ],
     "editor": [
       { "name": "Ghostty", "spec": "terminal (macOS)" },
+      { "name": "Starship", "spec": "cross-shell prompt" },
       { "name": "Ubuntu on WSL", "spec": "terminal (work)" },
       { "name": "VS Code / Neovim", "spec": "editor" },
       { "name": "Zsh + Bash", "spec": "shells" },

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import data from '../data.json';
 
 // Launch day pinned by the brief: Oct 2, 2026 (local time).
 const LAUNCH_DATE = new Date(2026, 9, 2);
+const AUTO_DISMISS_MS = 8000;
 const ORIYOMI_URL =
   data.projects.find((project) => project.name === 'oriyomi')?.live ??
   'https://oriyomi.com';
@@ -13,9 +14,26 @@ function getDaysSinceLaunch() {
   return Math.max(0, Math.round((today - LAUNCH_DATE) / 86_400_000));
 }
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 export default function LaunchNotification() {
   const [visible, setVisible] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [paused, setPaused] = useState(false);
+
+  const handleClose = useCallback(() => {
+    if (prefersReducedMotion()) {
+      setDismissed(true);
+    } else {
+      setClosing(true);
+    }
+  }, []);
 
   useEffect(() => {
     let timer;
@@ -35,6 +53,15 @@ export default function LaunchNotification() {
     };
   }, []);
 
+  // Fallback timer when reduced-motion disables the CSS progress animation
+  useEffect(() => {
+    if (!visible || closing || dismissed || paused || !prefersReducedMotion()) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setDismissed(true), AUTO_DISMISS_MS);
+    return () => clearTimeout(timer);
+  }, [visible, closing, dismissed, paused]);
+
   if (dismissed) return null;
 
   const days = getDaysSinceLaunch();
@@ -46,10 +73,21 @@ export default function LaunchNotification() {
       className={[
         'fixed top-3 left-0 right-0 z-[60]',
         'lg:top-6 lg:left-20 lg:right-auto lg:w-80',
-        visible ? 'notif-visible' : 'hidden',
+        closing ? 'notif-exiting' : visible ? 'notif-visible' : 'hidden',
       ].join(' ')}
+      onAnimationEnd={(e) => {
+        if (closing && e.animationName === 'notifOut') {
+          setDismissed(true);
+        }
+      }}
     >
-      <div className="launch-bubble">
+      <div
+        className="launch-bubble"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+      >
         <a
           href={ORIYOMI_URL}
           target="_blank"
@@ -83,7 +121,7 @@ export default function LaunchNotification() {
         </a>
         <button
           type="button"
-          onClick={() => setDismissed(true)}
+          onClick={handleClose}
           aria-label="Dismiss notification"
           className="launch-bubble-dismiss"
         >
@@ -102,6 +140,21 @@ export default function LaunchNotification() {
             />
           </svg>
         </button>
+
+        {visible && (
+          <div className="notif-progress" aria-hidden="true">
+            <div
+              className="notif-progress-fill"
+              style={{ '--notif-duration': `${AUTO_DISMISS_MS}ms` }}
+              onAnimationEnd={(e) => {
+                e.stopPropagation();
+                if (e.animationName === 'notifProgress') {
+                  handleClose();
+                }
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -5,6 +5,8 @@ import data from '../data.json';
 import feTs from '../assets/fe-ts.svg';
 import feJs from '../assets/fe-js.png';
 import feReact from '../assets/fe-react.webp';
+import feExpo from '../assets/fe-expo.svg';
+import feVite from '../assets/fe-vite.svg';
 import feTailwind from '../assets/fe-tailwind.svg';
 import feNextjs from '../assets/fe-nextjs.svg';
 import feFigma from '../assets/fe-figma.webp';
@@ -16,24 +18,40 @@ import bePython from '../assets/be-python.png';
 import beFlask from '../assets/be-flask.webp';
 import beFastapi from '../assets/be-fastapi.svg';
 import beNodejs from '../assets/be-nodejs.svg';
+import beWebsockets from '../assets/be-websockets.svg';
 import beJava from '../assets/be-java.webp';
 import beCpp from '../assets/be-cpp.png';
+
+// AI / ML
+import mlPytorch from '../assets/ml-pytorch.svg';
+import mlOpencv from '../assets/ml-opencv.svg';
+import mlMediapipe from '../assets/ml-mediapipe.svg';
+import mlGemini from '../assets/ml-gemini.svg';
+import mlJupyter from '../assets/ml-jupyter.svg';
+import mlOllama from '../assets/ml-ollama.svg';
 
 // Database
 import dbPostgres from '../assets/db-postgres.png';
 import dbSqlite from '../assets/db-sqlite.svg';
+import dbRedis from '../assets/db-redis.svg';
+import dbChromadb from '../assets/db-chromadb.svg';
 
 // Tools
 import tlGit from '../assets/tl-git.png';
 import tlSupabase from '../assets/tl-supabase.png';
 import tlDocker from '../assets/tl-docker.svg';
 import tlGithub from '../assets/tl-github.png';
+import tlVercel from '../assets/tl-vercel.svg';
+import tlVitest from '../assets/tl-vitest.svg';
 import tlJest from '../assets/tl-jest.png';
 
 const icons = {
   TypeScript: feTs,
   JavaScript: feJs,
   React: feReact,
+  'React Native': feReact,
+  Expo: feExpo,
+  Vite: feVite,
   Tailwind: feTailwind,
   'Next.js': feNextjs,
   Figma: feFigma,
@@ -43,14 +61,25 @@ const icons = {
   Flask: beFlask,
   FastAPI: beFastapi,
   'Node.js': beNodejs,
+  WebSockets: beWebsockets,
   Java: beJava,
   'C/C++': beCpp,
+  PyTorch: mlPytorch,
+  OpenCV: mlOpencv,
+  MediaPipe: mlMediapipe,
+  'Gemini API': mlGemini,
+  Jupyter: mlJupyter,
+  Ollama: mlOllama,
   PostgreSQL: dbPostgres,
   SQLite: dbSqlite,
+  Redis: dbRedis,
+  ChromaDB: dbChromadb,
   'Git/GitHub': tlGit,
   Supabase: tlSupabase,
   Docker: tlDocker,
   'GitHub Actions': tlGithub,
+  Vercel: tlVercel,
+  Vitest: tlVitest,
   Jest: tlJest,
 };
 
@@ -62,6 +91,7 @@ const tabs = [
 const skillCategories = [
   { label: 'Frontend', items: data.technologies.frontend },
   { label: 'Backend', items: data.technologies.backend },
+  { label: 'AI / ML', items: data.technologies.aiml ?? [] },
   { label: 'Database', items: data.technologies.database },
   { label: 'Tools', items: data.technologies.tools },
 ];
@@ -110,11 +140,13 @@ export default function Skills() {
                     key={tech.language}
                     className="flex items-center gap-2 text-sm"
                   >
-                    <img
-                      src={icons[tech.language]}
-                      alt=""
-                      className="w-4 h-4"
-                    />
+                    {icons[tech.language] && (
+                      <img
+                        src={icons[tech.language]}
+                        alt=""
+                        className="w-4 h-4"
+                      />
+                    )}
                     <span className="text-[var(--fg)]">{tech.language}</span>
                   </div>
                 ))}

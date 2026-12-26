@@ -48,11 +48,74 @@ function getInitialRect() {
   return { x, y, width, height };
 }
 
-function PromptPrefix({ theme, cwd }) {
-  const host = theme === 'ubuntu' ? 'aaron@ubuntu' : 'aaron@ghostty';
+function GitBranchIcon({ size = 11 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <circle
+        cx="5"
+        cy="3.5"
+        r="1.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="5"
+        cy="12.5"
+        r="1.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="11.5"
+        cy="5.5"
+        r="1.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M5 5.25V10.75M11.5 7.25C11.5 9.2 5 8.5 5 10.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+GitBranchIcon.propTypes = {
+  size: PropTypes.number,
+};
+
+function PromptPrefix({ theme, cwd, error = false }) {
+  if (theme === 'ghostty') {
+    const dirLabel = cwd === '~' ? '~/portfolio' : cwd;
+    return (
+      <span className="inline-flex items-center shrink-0 select-none whitespace-pre leading-5 h-5">
+        <span className="term-starship-dir font-semibold">{dirLabel}</span>
+        <span className="term-muted"> on </span>
+        <span className="term-starship-git font-semibold inline-flex items-center gap-1">
+          <GitBranchIcon size={11} />
+          <span>master</span>
+        </span>
+        <span
+          className={`${error ? 'term-error' : 'term-green'} font-semibold`}
+        >
+          {' ❯ '}
+        </span>
+      </span>
+    );
+  }
+
   return (
     <span className="shrink-0 select-none whitespace-pre leading-5">
-      <span className="term-green font-semibold">{host}</span>
+      <span className="term-green font-semibold">aaron@ubuntu</span>
       <span className="term-muted">:</span>
       <span className="term-accent font-semibold">{cwd}</span>
       <span className="term-default">$ </span>
@@ -63,6 +126,7 @@ function PromptPrefix({ theme, cwd }) {
 PromptPrefix.propTypes = {
   theme: PropTypes.oneOf(['ubuntu', 'ghostty']).isRequired,
   cwd: PropTypes.string.isRequired,
+  error: PropTypes.bool,
 };
 
 /**
@@ -121,7 +185,11 @@ function RenderTerminalLines({ lines }) {
     if (line.type === 'prompt') {
       return (
         <div key={idx} className="flex items-start leading-5 min-h-[20px]">
-          <PromptPrefix theme={line.theme} cwd={line.cwd} />
+          <PromptPrefix
+            theme={line.theme}
+            cwd={line.cwd}
+            error={Boolean(line.error)}
+          />
           <span className="term-default whitespace-pre-wrap break-all leading-5">
             {line.command}
           </span>
@@ -194,6 +262,7 @@ export default function TerminalWindow({ isOpen, onClose }) {
   const [lines, setLines] = useState(WELCOME_LINES);
   const [history, setHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
+  const [lastError, setLastError] = useState(false);
 
   // Interactive Claude Code TUI mode state
   const [claudeMode, setClaudeMode] = useState(false);
@@ -370,15 +439,18 @@ export default function TerminalWindow({ isOpen, onClose }) {
       cwd,
       theme,
       command: raw,
+      error: lastError,
     };
 
     const result = executeCommand(raw, { cwd, theme }, vfs);
+    const hasError = Boolean(result.lines?.some((l) => l.tone === 'error'));
 
     if (raw.trim()) {
       setHistory((prev) => [...prev, raw]);
     }
     setHistoryIdx(-1);
     setInput('');
+    setLastError(hasError);
 
     if (result.openUrl) {
       window.open(result.openUrl, '_blank', 'noopener,noreferrer');
@@ -394,6 +466,7 @@ export default function TerminalWindow({ isOpen, onClose }) {
 
     if (result.clear) {
       setLines([]);
+      setLastError(false);
       return;
     }
 
@@ -456,6 +529,7 @@ export default function TerminalWindow({ isOpen, onClose }) {
     if (e.ctrlKey && e.key.toLowerCase() === 'l') {
       e.preventDefault();
       setLines([]);
+      setLastError(false);
       return;
     }
 
@@ -463,10 +537,17 @@ export default function TerminalWindow({ isOpen, onClose }) {
       e.preventDefault();
       setLines((prev) => [
         ...prev,
-        { type: 'prompt', cwd, theme, command: `${input}^C` },
+        {
+          type: 'prompt',
+          cwd,
+          theme,
+          command: `${input}^C`,
+          error: lastError,
+        },
       ]);
       setInput('');
       setHistoryIdx(-1);
+      setLastError(true);
       return;
     }
 
@@ -753,42 +834,7 @@ export default function TerminalWindow({ isOpen, onClose }) {
             <div className="pt-1.5 pl-4 text-[12px] leading-[1.5] select-none">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                 <span className="claude-status-blue inline-flex items-center gap-1 font-medium">
-                  <svg
-                    width="11"
-                    height="11"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <circle
-                      cx="5"
-                      cy="3.5"
-                      r="1.75"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <circle
-                      cx="5"
-                      cy="12.5"
-                      r="1.75"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <circle
-                      cx="11.5"
-                      cy="5.5"
-                      r="1.75"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <path
-                      d="M5 5.25V10.75M11.5 7.25C11.5 9.2 5 8.5 5 10.75"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                  <GitBranchIcon size={11} />
                   master
                 </span>
 
@@ -826,7 +872,7 @@ export default function TerminalWindow({ isOpen, onClose }) {
             onSubmit={handleShellSubmit}
             className="flex items-start leading-5 h-5"
           >
-            <PromptPrefix theme={theme} cwd={cwd} />
+            <PromptPrefix theme={theme} cwd={cwd} error={lastError} />
             <input
               ref={inputRef}
               type="text"

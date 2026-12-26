@@ -55,9 +55,9 @@ const CLAUDE_RESPONSES = [
       'Built at DiamondHacks 2026 @ UCSD: three parallel BrowserUse agents hunt visual bugs in a live app while Claude Code patches them per-route in a closed loop. Somehow nobody rebelled. Run `cat hackathons/ouroboros.txt`.',
   },
   {
-    match: /(stack|tool|setup|uses|ghostty|ubuntu|wsl|terminal)/i,
+    match: /(stack|tool|setup|uses|ghostty|starship|ubuntu|wsl|terminal)/i,
     reply:
-      'Ghostty on macOS, Ubuntu on WSL at work, and Claude Code on speed dial. Check the `uses` tab under Skills on the main page—or run `theme ghostty` / `theme ubuntu` right here.',
+      'Ghostty + Starship on macOS, Ubuntu on WSL at work, and Claude Code on speed dial. Check the `uses` tab under Skills on the main page—or run `theme ghostty` / `theme ubuntu` right here.',
   },
   {
     match: /(secret|hidden|easter|csv|archive|unlisted)/i,

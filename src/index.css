@@ -216,12 +216,29 @@ body.loaded .cat-card.exiting {
   }
 }
 
+@keyframes notifOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.97);
+  }
+}
+
 .notif-visible {
   animation: notifIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.notif-exiting {
+  animation: notifOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
 .launch-bubble {
   position: relative;
+  overflow: hidden;
   border-radius: 12px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -310,10 +327,50 @@ body.loaded .cat-card.exiting {
   background: var(--border);
 }
 
-.launch-bubble-link:focus-visible,
+.launch-bubble-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .launch-bubble-dismiss:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Auto-dismiss progress bar hugged against the bottom edge */
+@keyframes notifProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.notif-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: color-mix(in srgb, var(--border) 65%, transparent);
+  pointer-events: none;
+}
+
+.notif-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--live);
+  opacity: 0.85;
+  transform-origin: left center;
+  animation: notifProgress var(--notif-duration, 8000ms) linear 0.6s forwards;
+  transition: opacity 0.2s;
+}
+
+.launch-bubble:hover .notif-progress-fill,
+.launch-bubble:focus-within .notif-progress-fill {
+  animation-play-state: paused;
+  opacity: 1;
 }
 
 /* Reduced motion — instant show, no pulse, no spatial movement */
@@ -323,9 +380,17 @@ body.loaded .cat-card.exiting {
     opacity: 1;
   }
 
+  .notif-exiting {
+    animation: none;
+  }
+
   .notif-dot::after {
     animation: none;
     opacity: 0;
+  }
+
+  .notif-progress-fill {
+    animation: none;
   }
 
   .notif-cta,
@@ -385,6 +450,8 @@ body.loaded .cat-card.exiting {
   --term-error: #F87171;
   --term-header-fg: #FFFFFF;
   --term-claude: #E8926A;
+  --term-starship-dir: #56D4DD;
+  --term-starship-git: #C084FC;
 
   background-color: var(--term-bg);
   border: 1px solid var(--term-border);
@@ -406,6 +473,8 @@ body.loaded .cat-card.exiting {
   --term-error: #F87171;
   --term-header-fg: #FFFFFF;
   --term-claude: #E8926A;
+  --term-starship-dir: #56D4DD;
+  --term-starship-git: #C084FC;
 }
 
 .term-header-bar {
@@ -429,6 +498,8 @@ body.loaded .cat-card.exiting {
 .term-error { color: var(--term-error); }
 .term-header { color: var(--term-header-fg); }
 .term-claude { color: var(--term-claude); }
+.term-starship-dir { color: var(--term-starship-dir); }
+.term-starship-git { color: var(--term-starship-git); }
 
 .term-input {
   color: var(--term-fg);
