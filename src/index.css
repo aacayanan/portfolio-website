@@ -343,15 +343,9 @@ body.loaded .cat-card.exiting {
 .reveal.visible > *:nth-child(5) { animation-delay: 320ms; }
 .reveal.visible > *:nth-child(6) { animation-delay: 400ms; }
 
-/* ─── Hero terminal trigger (matches cat/tennis dashed style) ─── */
+/* ─── Hero terminal trigger (matches cat/tennis inline span box) ─── */
 .terminal-trigger {
-  display: inline;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: inherit;
+  position: relative;
   cursor: pointer;
   border-bottom: 1px dashed var(--fg-muted);
   transition: border-color 0.2s, color 0.2s;
@@ -376,7 +370,7 @@ body.loaded .cat-card.exiting {
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -464,16 +458,8 @@ body.loaded .cat-card.exiting {
   color: #E58E52;
 }
 
-.claude-status-bypass {
-  color: #EC6B88;
-}
-
-.claude-status-accept {
-  color: #C4A7E7;
-}
-
-.claude-status-plan {
-  color: #4ADE80;
+.claude-status-auto {
+  color: #F2C94C;
 }
 
 .claude-placeholder {
@@ -487,6 +473,8 @@ body.loaded .cat-card.exiting {
 
 .term-body::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
+  background: transparent;
 }
 
 .term-body::-webkit-scrollbar-track {

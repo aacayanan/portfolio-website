@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { vfs } from '../utils/terminalFs';
 import {
@@ -34,27 +34,6 @@ const WELCOME_LINES = [
   { text: '' },
 ];
 
-const PERMISSION_MODES = [
-  {
-    id: 'bypass',
-    icon: '▸▸',
-    label: 'bypass permissions on',
-    className: 'claude-status-bypass',
-  },
-  {
-    id: 'accept',
-    icon: '▸▸',
-    label: 'accept edits on',
-    className: 'claude-status-accept',
-  },
-  {
-    id: 'plan',
-    icon: '⏸',
-    label: 'plan mode on',
-    className: 'claude-status-plan',
-  },
-];
-
 function getInitialRect() {
   if (typeof window === 'undefined') {
     return { x: 120, y: 120, width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
@@ -69,7 +48,7 @@ function getInitialRect() {
 function PromptPrefix({ theme, cwd }) {
   const host = theme === 'ubuntu' ? 'aaron@ubuntu' : 'aaron@ghostty';
   return (
-    <span className="shrink-0 select-none">
+    <span className="shrink-0 select-none whitespace-pre leading-5">
       <span className="term-green font-semibold">{host}</span>
       <span className="term-muted">:</span>
       <span className="term-accent font-semibold">{cwd}</span>
@@ -138,17 +117,24 @@ function RenderTerminalLines({ lines }) {
   return lines.map((line, idx) => {
     if (line.type === 'prompt') {
       return (
-        <div key={idx} className="whitespace-pre-wrap break-words">
+        <div key={idx} className="flex items-start leading-5 min-h-[20px]">
           <PromptPrefix theme={line.theme} cwd={line.cwd} />
-          <span className="term-default">{line.command}</span>
+          <span className="term-default whitespace-pre-wrap break-all leading-5">
+            {line.command}
+          </span>
         </div>
       );
     }
 
     if (line.type === 'claude-user') {
       return (
-        <div key={idx} className="whitespace-pre-wrap break-words mt-3 mb-1">
-          <span className="term-muted select-none">❯ </span>
+        <div
+          key={idx}
+          className="whitespace-pre-wrap break-words leading-5 mt-3 mb-1"
+        >
+          <span className="term-muted select-none whitespace-pre leading-none">
+            ❯{' '}
+          </span>
           <span className="term-header">{line.text}</span>
         </div>
       );
@@ -156,7 +142,7 @@ function RenderTerminalLines({ lines }) {
 
     if (line.segments) {
       return (
-        <div key={idx} className="whitespace-pre-wrap break-words">
+        <div key={idx} className="whitespace-pre-wrap break-words leading-5">
           {line.segments.map((seg, segIdx) =>
             seg.href ? (
               <a
@@ -169,7 +155,12 @@ function RenderTerminalLines({ lines }) {
                 {seg.text}
               </a>
             ) : (
-              <span key={segIdx} className={toneClass(seg.tone)}>
+              <span
+                key={segIdx}
+                className={`${toneClass(seg.tone)} ${
+                  seg.tone === 'claude' ? 'leading-none' : ''
+                }`}
+              >
                 {seg.text}
               </span>
             ),
@@ -181,7 +172,7 @@ function RenderTerminalLines({ lines }) {
     return (
       <div
         key={idx}
-        className={`whitespace-pre-wrap break-words ${toneClass(line.tone)}`}
+        className={`whitespace-pre-wrap break-words leading-5 ${toneClass(line.tone)}`}
       >
         {line.text || '\u00A0'}
       </div>
@@ -207,7 +198,6 @@ export default function TerminalWindow({ isOpen, onClose }) {
   const [claudeInput, setClaudeInput] = useState('');
   const [claudeHistory, setClaudeHistory] = useState([]);
   const [claudeHistoryIdx, setClaudeHistoryIdx] = useState(-1);
-  const [permModeIdx, setPermModeIdx] = useState(0);
 
   const [rect, setRect] = useState(getInitialRect);
   const [isMobile, setIsMobile] = useState(() =>
@@ -228,15 +218,23 @@ export default function TerminalWindow({ isOpen, onClose }) {
       setIsMobile(mobile);
       if (!mobile) {
         setRect((prev) => {
-          const width = Math.min(prev.width, window.innerWidth - 24);
-          const height = Math.min(prev.height, window.innerHeight - 24);
-          const x = Math.min(
-            Math.max(8, prev.x),
-            Math.max(8, window.innerWidth - 140),
+          const width = Math.round(
+            Math.min(prev.width, window.innerWidth - 24),
           );
-          const y = Math.min(
-            Math.max(8, prev.y),
-            Math.max(8, window.innerHeight - 48),
+          const height = Math.round(
+            Math.min(prev.height, window.innerHeight - 24),
+          );
+          const x = Math.round(
+            Math.min(
+              Math.max(8, prev.x),
+              Math.max(8, window.innerWidth - 140),
+            ),
+          );
+          const y = Math.round(
+            Math.min(
+              Math.max(8, prev.y),
+              Math.max(8, window.innerHeight - 48),
+            ),
           );
           return { x, y, width, height };
         });
@@ -261,8 +259,8 @@ export default function TerminalWindow({ isOpen, onClose }) {
     return undefined;
   }, [isOpen, claudeMode]);
 
-  // Auto-scroll active view on new output
-  useEffect(() => {
+  // Auto-scroll active view synchronously before paint to prevent 1-frame jump
+  useLayoutEffect(() => {
     if (claudeMode && claudeOutputRef.current) {
       claudeOutputRef.current.scrollTop = claudeOutputRef.current.scrollHeight;
     } else if (!claudeMode && outputRef.current) {
@@ -270,13 +268,13 @@ export default function TerminalWindow({ isOpen, onClose }) {
     }
   }, [lines, claudeLines, claudeMode, isOpen]);
 
-  // Pointer drag & resize listeners
+  // Pointer drag & resize listeners (snapped to integer pixels)
   useEffect(() => {
     const handlePointerMove = (e) => {
       if (dragRef.current) {
         const { startX, startY, originX, originY } = dragRef.current;
-        const nextX = originX + (e.clientX - startX);
-        const nextY = originY + (e.clientY - startY);
+        const nextX = Math.round(originX + (e.clientX - startX));
+        const nextY = Math.round(originY + (e.clientY - startY));
         const maxX = Math.max(8, window.innerWidth - 140);
         const maxY = Math.max(8, window.innerHeight - 48);
         setRect((prev) => ({
@@ -292,15 +290,19 @@ export default function TerminalWindow({ isOpen, onClose }) {
           let width = prev.width;
           let height = prev.height;
           if (dir === 'e' || dir === 'se') {
-            width = Math.min(
-              Math.max(MIN_WIDTH, originW + (e.clientX - startX)),
-              maxW - Math.max(0, prev.x),
+            width = Math.round(
+              Math.min(
+                Math.max(MIN_WIDTH, originW + (e.clientX - startX)),
+                maxW - Math.max(0, prev.x),
+              ),
             );
           }
           if (dir === 's' || dir === 'se') {
-            height = Math.min(
-              Math.max(MIN_HEIGHT, originH + (e.clientY - startY)),
-              maxH - Math.max(0, prev.y),
+            height = Math.round(
+              Math.min(
+                Math.max(MIN_HEIGHT, originH + (e.clientY - startY)),
+                maxH - Math.max(0, prev.y),
+              ),
             );
           }
           return { ...prev, width, height };
@@ -489,12 +491,6 @@ export default function TerminalWindow({ isOpen, onClose }) {
   };
 
   const handleClaudeKeyDown = (e) => {
-    if (e.key === 'Tab' && e.shiftKey) {
-      e.preventDefault();
-      setPermModeIdx((idx) => (idx + 1) % PERMISSION_MODES.length);
-      return;
-    }
-
     if (e.key === 'Tab') {
       e.preventDefault();
       const completed = getClaudeAutocomplete(claudeInput);
@@ -578,15 +574,13 @@ export default function TerminalWindow({ isOpen, onClose }) {
       ? `aaron@ubuntu: ${cwd === '~' ? '~/portfolio' : cwd}`
       : `aaron@ghostty: ${cwd === '~' ? '~/portfolio' : cwd}`;
 
-  const activePerm = PERMISSION_MODES[permModeIdx];
-
   return (
     <div
       role="dialog"
       aria-label="Interactive portfolio terminal"
       data-term-theme={theme}
       style={windowStyle}
-      className="term-window fixed z-[70] flex flex-col rounded-xl overflow-hidden font-mono text-[13px] leading-relaxed"
+      className="term-window fixed z-[70] flex flex-col rounded-xl overflow-hidden font-mono text-[13px] leading-5"
     >
       {/* Ghostty-style minimal draggable titlebar */}
       <div
@@ -656,17 +650,17 @@ export default function TerminalWindow({ isOpen, onClose }) {
           {/* Scrollable top welcome header + conversation */}
           <div
             ref={claudeOutputRef}
-            className="term-body flex-1 overflow-y-auto px-4 pt-4 pb-3"
+            className="term-body flex-1 overflow-y-scroll px-4 pt-4 pb-3"
           >
             <div className="flex items-start gap-4">
               <ClawdMascot />
-              <div className="min-w-0 leading-[1.45]">
+              <div className="min-w-0 leading-[19px]">
                 <div>
                   <span className="term-header font-bold">Claude Code</span>{' '}
                   <span className="term-muted">v2.1.352</span>
                 </div>
                 <div className="term-muted truncate">
-                  Router: openrouter/auto with high effort · API Usage Billing
+                  Router: openrouter/auto · high effort
                 </div>
                 <div className="term-muted truncate">
                   ~/Code/portfolio-website
@@ -687,14 +681,14 @@ export default function TerminalWindow({ isOpen, onClose }) {
               onSubmit={handleClaudeSubmit}
               className="claude-rule border-t border-b py-1.5 flex items-center gap-2"
             >
-              <span className="term-header font-semibold select-none shrink-0">
+              <span className="term-header font-semibold select-none shrink-0 leading-none h-5 flex items-center">
                 ❯
               </span>
-              <div className="relative flex-1 min-w-0">
+              <div className="relative flex-1 min-w-0 h-5">
                 {claudeInput.length === 0 && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex items-center truncate select-none"
+                    className="pointer-events-none absolute inset-0 truncate select-none leading-5 h-5"
                   >
                     <span className="bg-[#E8D5CC] text-[#1A1624]">T</span>
                     <span className="claude-placeholder">
@@ -713,7 +707,7 @@ export default function TerminalWindow({ isOpen, onClose }) {
                   autoComplete="off"
                   spellCheck={false}
                   aria-label="Claude Code prompt input"
-                  className={`w-full bg-transparent border-0 outline-none p-0 text-[13px] leading-relaxed term-default ${
+                  className={`block w-full appearance-none bg-transparent border-0 outline-none p-0 m-0 font-mono text-[13px] leading-5 h-5 term-default ${
                     claudeInput.length === 0
                       ? 'caret-transparent'
                       : 'caret-[#E8D5CC]'
@@ -722,8 +716,8 @@ export default function TerminalWindow({ isOpen, onClose }) {
               </div>
             </form>
 
-            {/* Status bar below bottom rule */}
-            <div className="pt-1.5 pl-4 text-[12px] leading-[1.45] select-none">
+            {/* Clean two-line status bar */}
+            <div className="pt-1.5 pl-4 text-[12px] leading-[1.5] select-none">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                 <span className="claude-status-blue inline-flex items-center gap-1 font-medium">
                   <svg
@@ -765,38 +759,22 @@ export default function TerminalWindow({ isOpen, onClose }) {
                   master
                 </span>
 
-                <span className="term-muted opacity-50">|</span>
+                <span className="term-muted opacity-45">|</span>
 
                 <span className="claude-status-blue inline-flex items-center gap-1 font-medium">
                   <span aria-hidden="true">↳</span>
                   Router: openrouter/auto
                 </span>
 
-                <span className="term-muted opacity-50">|</span>
+                <span className="term-muted opacity-45">|</span>
 
                 <span className="claude-status-effort font-medium">
                   &#125; high
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 font-medium">
-                <span className="term-green">+0</span>
-                <span className="term-error">-0</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPermModeIdx((idx) => (idx + 1) % PERMISSION_MODES.length)
-                  }
-                  className={`${activePerm.className} font-medium hover:opacity-85 transition-opacity`}
-                >
-                  {activePerm.icon} {activePerm.label}
-                </button>
-                <span className="term-muted">
-                  (shift+tab to cycle · /exit for shell)
-                </span>
+              <div className="claude-status-auto font-medium mt-0.5 leading-[18px]">
+                <span className="leading-none">▸▸</span> auto mode
               </div>
             </div>
           </div>
@@ -806,12 +784,15 @@ export default function TerminalWindow({ isOpen, onClose }) {
         <div
           ref={outputRef}
           onClick={handleBodyClick}
-          className="term-body flex-1 overflow-y-auto px-4 py-3 cursor-text"
+          className="term-body flex-1 overflow-y-scroll px-4 py-3 cursor-text"
         >
           <RenderTerminalLines lines={lines} />
 
           {/* Active command prompt */}
-          <form onSubmit={handleShellSubmit} className="flex items-start mt-0.5">
+          <form
+            onSubmit={handleShellSubmit}
+            className="flex items-start leading-5 h-5"
+          >
             <PromptPrefix theme={theme} cwd={cwd} />
             <input
               ref={inputRef}
@@ -824,7 +805,7 @@ export default function TerminalWindow({ isOpen, onClose }) {
               autoComplete="off"
               spellCheck={false}
               aria-label="Terminal command input"
-              className="term-input flex-1 min-w-0 bg-transparent border-0 outline-none p-0 text-[13px] leading-relaxed"
+              className="term-input block flex-1 min-w-0 appearance-none bg-transparent border-0 outline-none p-0 m-0 font-mono text-[13px] leading-5 h-5"
             />
           </form>
         </div>

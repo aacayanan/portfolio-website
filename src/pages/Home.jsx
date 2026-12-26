@@ -64,14 +64,21 @@ export default function Home({ onOpenTerminal }) {
           </span>
         </span>
         . You&apos;ll likely see me attached to my laptop with my{' '}
-        <button
-          type="button"
+        <span
+          role="button"
+          tabIndex={0}
           onClick={onOpenTerminal}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpenTerminal();
+            }
+          }}
           className="terminal-trigger"
           title="Open interactive terminal"
         >
           terminal
-        </button>{' '}
+        </span>{' '}
         open.
       </p>
 

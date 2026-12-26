@@ -101,6 +101,12 @@
   },
   "experience": [
     {
+      "company": "Piper Networks",
+      "position": "Software System Test Engineer",
+      "duration": "Dec 2026 - Present",
+      "description": "more information coming soon..."
+    },
+    {
       "company": "xxxxxxx",
       "position": "Founder",
       "duration": "Jul 2026 - Present",
@@ -108,7 +114,7 @@
     },
     {
       "company": "JSB Center for AI at San Diego State University",
-      "position": "Research Assistant",
+      "position": "AI Research Assistant",
       "duration": "Aug 2025 - Feb 2026",
       "description": "I gave a robot faces and trained it to recognize emotions based on generated semantics and emojis. Put a live dashboard on a Steam Deck with WebSockets to control the movement, monitor video feed, and incoming/outgoing data. Oh, and I added an emote wheel."
     },
